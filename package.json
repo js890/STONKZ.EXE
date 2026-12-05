@@ -1,14 +1,14 @@
 {
   "name": "stonkz.exe",
   "version": "1.0.0",
+  "type": "module",
   "description": "STONKZ",
-  "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
-  },
-  "repository": {
-    "type": "git",
-    "url": "http://localhost:26831/js890/STONKZ.EXE"
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "test": "node --experimental-strip-types --test game/state.test.ts"
   },
   "keywords": [],
   "author": "",
