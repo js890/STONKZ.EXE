@@ -17,6 +17,9 @@ fractional units, and **Next day** advances prices and publishes the related
 market event. A $1,000 salary is paid every 30 simulated days. Game progress is
 saved in this browser’s LocalStorage.
 
+New games begin with a title screen and a brief introduction. Returning players
+can continue directly to their desktop.
+
 ## Checks
 
 ```sh

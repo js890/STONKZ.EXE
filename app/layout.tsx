@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "OSn't — STONKZ.EXE",
-  description: "A very real computer. A very fake stock market.",
+  title: "STONKZ.EXE",
+  description: "A small investment simulation inside OSn’t.",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

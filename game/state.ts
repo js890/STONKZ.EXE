@@ -92,9 +92,9 @@ function isNewsItem(value: unknown): value is NewsItem {
 const startingAssets: Asset[] = [
   { id: "nimbus", ticker: "NMB", name: "Nimbus Computing", category: "Stock", price: 142.5, risk: 0.035, sector: "Technology" },
   { id: "greenbyte", ticker: "GBY", name: "GreenByte Energy", category: "Stock", price: 68.2, risk: 0.045, sector: "Energy" },
-  { id: "whole", ticker: "WHOLE", name: "Whole Lotta Market ETF", category: "ETF", price: 103.15, risk: 0.015, sector: "Broad market" },
+  { id: "whole", ticker: "WHOLE", name: "Broad Market ETF", category: "ETF", price: 103.15, risk: 0.015, sector: "Broad market" },
   { id: "treasury", ticker: "GOVT", name: "Government Bond Fund", category: "Bond", price: 100, risk: 0.004, sector: "Government" },
-  { id: "moon", ticker: "MOON", name: "Moon Internet Coin", category: "Crypto", price: 28.4, risk: 0.09, sector: "Digital assets" },
+  { id: "moon", ticker: "MOON", name: "Lunar Network Token", category: "Crypto", price: 28.4, risk: 0.09, sector: "Digital assets" },
 ];
 
 export function createInitialState(): GameState {
@@ -107,7 +107,7 @@ export function createInitialState(): GameState {
     holdings: {},
     transactions: [],
     news: [],
-    dialogue: "Ten thousand dollars, no strings attached. Finally, a plot twist with good cash flow.",
+    dialogue: "A $10,000 inheritance. I should decide what to do with it before it disappears into checking.",
     seed: 890,
     wealthHistory: [10_000],
   };
@@ -252,41 +252,41 @@ function nextRandom(seed: number): [number, number] {
 
 const marketEvents = [
   {
-    headline: "Central bank holds rates steady; markets continue pretending to be surprised",
-    description: "Borrowing costs stay put, giving bond funds a quiet day and equities room to breathe.",
+    headline: "Central bank holds rates steady",
+    description: "Borrowing costs are unchanged. Bond funds and equities trade with little direction from rates.",
     category: "Economy",
-    dialogue: "Rates held steady. Bonds enjoy the lack of drama; the rest of the market immediately invents some.",
+    dialogue: "Rates are unchanged. That gives bonds little reason to move today.",
     impact: (asset: Asset) => (asset.category === "Bond" ? 0.003 : 0.001),
   },
   {
-    headline: "Tech earnings beat expectations after company finds the 'revenue' button",
-    description: "A strong quarter lifts technology shares and gives broad-market funds a small nudge.",
+    headline: "Nimbus Computing reports stronger-than-expected earnings",
+    description: "The company reports a strong quarter, lifting its shares and broad-market funds slightly.",
     category: "Company news",
     ticker: "NMB",
-    dialogue: "Nimbus beat earnings. Turns out customers like the product. Finance people are stunned.",
+    dialogue: "Nimbus beat earnings expectations. Its shares are up; the broader effect is smaller.",
     impact: (asset: Asset) => (asset.ticker === "NMB" ? 0.035 : asset.category === "ETF" ? 0.006 : 0),
   },
   {
-    headline: "Clean energy grants announced; panel makers briefly become everyone's favorite",
-    description: "New incentives brighten the outlook for clean energy, though markets remain markets.",
+    headline: "New grants support clean energy projects",
+    description: "The incentives improve the outlook for clean energy companies and modestly lift broad-market funds.",
     category: "Industry",
     ticker: "GBY",
-    dialogue: "A policy change moved a stock. News is basically a group chat with consequences.",
+    dialogue: "The new grants lifted GreenByte. Policy changes can matter to companies in the affected industry.",
     impact: (asset: Asset) => (asset.ticker === "GBY" ? 0.03 : asset.category === "ETF" ? 0.003 : 0),
   },
   {
-    headline: "Internet coin rises after influencer says 'number go up' with great confidence",
-    description: "Digital assets jump on enthusiasm, which is not the same thing as a business plan.",
+    headline: "Digital assets rise as investor demand increases",
+    description: "Increased demand lifts digital asset prices. Sentiment can change quickly in this market.",
     category: "Market",
     ticker: "MOON",
-    dialogue: "Crypto is up on vibes. Vibes are not an audited financial statement.",
+    dialogue: "Digital assets are up today. Demand can move prices quickly, in either direction.",
     impact: (asset: Asset) => (asset.category === "Crypto" ? 0.045 : 0),
   },
   {
-    headline: "Investors seek a safe harbor as markets catch a case of the jitters",
-    description: "Uncertainty nudges government bonds higher while riskier assets wobble.",
+    headline: "Investors move toward government bonds",
+    description: "Uncertainty lifts government bonds while riskier assets decline.",
     category: "Economy",
-    dialogue: "Markets dipped. Volatility is the admission price for higher potential returns. Rude, but fair.",
+    dialogue: "Markets are down today. Volatility comes with investing, and it cuts both ways.",
     impact: (asset: Asset) => (asset.category === "Bond" ? 0.008 : asset.category === "Crypto" ? -0.035 : -0.012),
   },
 ];
@@ -320,7 +320,7 @@ export function advanceDay(state: GameState): GameState {
       price: 1_000,
       date: nextDate,
     });
-    dialogue = "Payday: $1,000 landed. I have successfully exchanged time for money again.";
+    dialogue = "Payday: $1,000 deposited.";
   }
 
   const news: NewsItem = {
