@@ -1,12 +1,13 @@
 "use client";
 
+import Image from "next/image";
 import {
-  Activity,
   ArrowDownRight,
   ArrowUpRight,
   ArrowRight,
   Calculator,
   Clock3,
+  Folder,
   Globe2,
   Landmark,
   Minus,
@@ -19,6 +20,7 @@ import {
   X,
   Maximize2,
 } from "lucide-react";
+import mascot from "./icon.png";
 import {
   Area,
   AreaChart,
@@ -28,7 +30,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type FormEvent, type PointerEvent, type ReactNode } from "react";
 import {
   advanceDay,
   averagePurchasePrice,
@@ -156,12 +158,11 @@ function StonkzApp({
         <div className="chart-wrap">
           <ResponsiveContainer width="100%" height="100%">
             <AreaChart data={chartData}>
-              <defs><linearGradient id="worthFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#70ddb0" stopOpacity={0.28} /><stop offset="95%" stopColor="#70ddb0" stopOpacity={0} /></linearGradient></defs>
               <CartesianGrid stroke="#283342" strokeDasharray="3 5" vertical={false} />
               <XAxis dataKey="day" hide />
               <YAxis hide domain={["dataMin - 50", "dataMax + 50"]} />
               <Tooltip formatter={(value) => dollars(Number(value))} contentStyle={{ background: "#151d29", border: "1px solid #303d4e", borderRadius: 9 }} />
-              <Area type="monotone" dataKey="worth" stroke="#70ddb0" fill="url(#worthFill)" strokeWidth={2} />
+              <Area type="monotone" dataKey="worth" stroke="#70ddb0" fill="#70ddb01f" strokeWidth={2} />
             </AreaChart>
           </ResponsiveContainer>
         </div>
@@ -238,15 +239,34 @@ function CalculatorApp() {
   return <div className="calculator-app"><div className="calculator-display">{display}</div><div className="calculator-grid">{["AC", "÷", "×", "−", "7", "8", "9", "+", "4", "5", "6", "=", "1", "2", "3", "0", ".", ""].map((key, index) => key ? <button className={["+", "−", "×", "÷", "="].includes(key) ? "calc-accent" : ""} key={key} onClick={() => press(key)}>{key}</button> : <span key={`blank-${index}`} />)}</div></div>;
 }
 
+function MonologueDialog({ message, onDismiss }: { message: string; onDismiss: () => void }) {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (dialog && !dialog.open) dialog.showModal();
+  }, []);
+
+  return (
+    <dialog ref={dialogRef} className="monologue-dialog" aria-labelledby="monologue-message" onClose={onDismiss}>
+      <blockquote id="monologue-message">{message}</blockquote>
+      <button type="button" autoFocus onClick={() => dialogRef.current?.close()}>Close</button>
+    </dialog>
+  );
+}
+
 export default function Desktop() {
   const [game, setGame] = useState<GameState>(() => createInitialState());
   const [loaded, setLoaded] = useState(false);
   const [screen, setScreen] = useState<GameScreen>("title");
+  const [bootPassword, setBootPassword] = useState("");
+  const [bootError, setBootError] = useState("");
   const [hasSave, setHasSave] = useState(false);
   const [introSeen, setIntroSeen] = useState(false);
   const [windows, setWindows] = useState<Partial<Record<AppId, WindowInfo>>>({});
   const [activeApp, setActiveApp] = useState<AppId | null>(null);
   const [startOpen, setStartOpen] = useState(false);
+  const [internalMonologue, setInternalMonologue] = useState<string | null>(null);
   const [clock, setClock] = useState("");
   const [notice, setNotice] = useState("");
 
@@ -277,7 +297,7 @@ export default function Desktop() {
   const openApp = (app: AppId) => {
     setWindows((current) => ({
       ...current,
-      [app]: current[app] ? { ...current[app]!, minimized: false } : { x: 100 + Object.keys(current).length * 34, y: 52 + Object.keys(current).length * 28, minimized: false, maximized: false },
+      [app]: current[app] ? { ...current[app]!, minimized: false } : { x: 100 + Object.keys(current).length * 34, y: 52 + Object.keys(current).length * 28, minimized: false, maximized: true },
     }));
     setActiveApp(app);
     setStartOpen(false);
@@ -285,6 +305,8 @@ export default function Desktop() {
   const updateWindow = (app: AppId, update: Partial<WindowInfo>) =>
     setWindows((current) => ({ ...current, [app]: { ...current[app]!, ...update } }));
   const flash = (message: string) => setNotice(message);
+  const showMonologue = (message: string) => setInternalMonologue(message);
+  const showCodingFolderMessage = () => showMonologue("I DO NOT WORK OVERTIME!!!");
 
   const buy = (id: string, quantity: number) => {
     try {
@@ -318,7 +340,13 @@ export default function Desktop() {
     flash("One day advanced.");
   };
 
-  const startGame = () => {
+  const startGame = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (bootPassword !== "START") {
+      setBootError("Password not recognized. Try again.");
+      return;
+    }
+    setBootError("");
     setScreen(hasSave || introSeen ? "desktop" : "intro");
   };
 
@@ -338,27 +366,51 @@ export default function Desktop() {
 
   if (!loaded || screen === "title") {
     return (
-      <main className="title-screen">
-        <div className="title-topline"><span className="title-mark">o</span><span>OSn’t presents</span><span className="title-build">A PERSONAL FINANCE SIMULATION</span></div>
-        <section className="title-content" aria-labelledby="game-title">
-          <div className="title-copy">
-            <p className="title-kicker">A small game about a large number</p>
-            <h1 id="game-title">STONKZ<span>.EXE</span></h1>
-            <p className="title-description">A quiet desktop. Ten thousand dollars. Your call.</p>
-            <button className="title-action" type="button" onClick={startGame} disabled={!loaded}>
-              {hasSave ? "Continue" : "Start"} <ArrowRight size={17} />
-            </button>
-            <p className="title-save-note">{hasSave ? "Your local save is ready." : "Progress is saved in this browser."}</p>
-          </div>
-          <div className="title-art" aria-hidden="true">
-            <div className="title-art-heading"><span>PERSONAL INDEX</span><span>01</span></div>
-            <div className="title-chart">
-              <svg viewBox="0 0 360 150" role="presentation"><path d="M4 123 48 109 83 116 122 76 157 91 199 58 236 69 276 31 311 44 356 16" /></svg>
+      <main className="boot-screen">
+        <header className="boot-topbar">
+          <div className="boot-brand"><Image src={mascot} alt="" width={36} height={36} /><div><strong>OSn’t</strong><span>PERSONAL COMPUTER</span></div></div>
+          <div className="boot-status"><span className="boot-status-light" />SYSTEM READY</div>
+        </header>
+        <section className="boot-center" aria-labelledby="boot-title">
+          <div className="boot-panel">
+            <div className="boot-welcome">
+              <div className="boot-mascot"><Image src={mascot} alt="OSn’t mascot" width={92} height={92} priority /></div>
+              <p className="boot-edition">OSN’T OPERATING SYSTEM <span>BUILD 1.0</span></p>
+              <h1 id="boot-title">Your computer<br />is ready.</h1>
+              <p className="boot-description">Sign in to boot up your personal desktop.</p>
+              <div className="boot-device"><span>DEVICE</span><strong>STONKZ.EXE</strong><span>USER</span><strong>JUNIOR PROGRAMMER</strong></div>
             </div>
-            <div className="title-art-footer"><span>INITIAL CAPITAL</span><strong>$10,000.00</strong></div>
+            <div className="boot-login">
+              <p className="boot-login-label">WELCOME</p>
+              <h2>Unlock your computer</h2>
+              <p className="boot-login-description">{hasSave ? "Enter your password to continue your session." : "Enter your password to start a new session."}</p>
+              <form className="boot-form" onSubmit={startGame}>
+                <label htmlFor="boot-password">PASSWORD</label>
+                <div className="boot-input-row">
+                  <input
+                    id="boot-password"
+                    type="password"
+                    autoComplete="off"
+                    value={bootPassword}
+                    onChange={(event) => {
+                      setBootPassword(event.currentTarget.value);
+                      if (bootError) setBootError("");
+                    }}
+                    aria-invalid={Boolean(bootError)}
+                    aria-describedby={bootError ? "boot-error" : "boot-hint"}
+                    placeholder="Enter Password..."
+                  />
+                  <button type="submit" aria-label="Unlock computer" disabled={!loaded}><ArrowRight size={19} /></button>
+                </div>
+                {bootError
+                  ? <p className="boot-error" id="boot-error" role="alert">{bootError}</p>
+                  : <p className="boot-hint" id="boot-hint">Hint: The password is "START".</p>}
+              </form>
+              <div className="boot-security"><span className="boot-status-light" />LOCAL SESSION · SECURE</div>
+            </div>
           </div>
         </section>
-        <footer className="title-footer"><span>OSn’t · VERSION 1.0</span><span>All figures are simulated.</span></footer>
+        <footer className="boot-footer"><span>OSN’T PERSONAL COMPUTER · 01</span><span>ALL FIGURES ARE SIMULATED</span></footer>
       </main>
     );
   }
@@ -366,7 +418,7 @@ export default function Desktop() {
   if (screen === "intro") {
     return (
       <main className="intro-screen">
-        <div className="intro-topline"><span className="title-mark">o</span><span>OSn’t · SESSION 01</span></div>
+        <div className="intro-topline"><Image className="title-mark" src={mascot} alt="" width={32} height={32} /><span>OSn’t · SESSION 01</span></div>
         <section className="intro-content">
           <p className="intro-label">A thought, before the day begins</p>
           <blockquote className="inner-monologue">
@@ -383,8 +435,8 @@ export default function Desktop() {
     <main className="desktop">
       <div className="desktop-wallpaper" />
       <header className="desktop-topbar">
-        <div className="os-brand"><span className="os-mark">o</span><strong>OSn’t</strong><span className="brand-divider" /><span>Desktop</span></div>
-        <div className="top-status"><span><Activity size={14} /> SIMULATION ONLINE</span><span>{game.date}</span><span>{clock || "9:41 AM"}</span></div>
+        <div className="os-brand"><Image className="os-mark" src={mascot} alt="" width={28} height={28} /><strong>OSn’t</strong><span className="brand-divider" /><span>Desktop</span></div>
+        <div className="top-status"><span><span className="boot-status-light" aria-hidden="true" /> SIMULATION ONLINE</span><span>{game.date}</span><span>{clock || "9:41 AM"}</span></div>
       </header>
       <div className="desktop-icons">
         {(Object.keys(appDetails) as AppId[]).map((app) => {
@@ -394,6 +446,21 @@ export default function Desktop() {
             <span>{appDetails[app].name}</span>
           </button>;
         })}
+        <button
+          className="desktop-icon"
+          type="button"
+          aria-label="Coding Stuff folder"
+          onDoubleClick={showCodingFolderMessage}
+          onKeyDown={(event) => {
+            if (event.key === "Enter" || event.key === " ") {
+              event.preventDefault();
+              showCodingFolderMessage();
+            }
+          }}
+        >
+          <span className="desktop-icon-art coding-folder-art"><Folder size={25} strokeWidth={1.8} /></span>
+          <span>Coding Stuff</span>
+        </button>
       </div>
       {Object.entries(windows).map(([appKey, info]) => {
         const app = appKey as AppId;
@@ -402,11 +469,12 @@ export default function Desktop() {
       })}
       {startOpen && <div className="start-menu">      <div className="start-user"><span className="user-avatar">J</span><div><strong>Junior Programmer</strong><small>Local account</small></div></div><div className="start-app-list"><p>APPS</p>{(Object.keys(appDetails) as AppId[]).map((app) => { const Icon = appDetails[app].icon; return <button key={app} onClick={() => openApp(app)}><Icon size={18} style={{ color: appDetails[app].color }} /><span>{appDetails[app].name}</span></button>; })}</div><div className="start-footer"><span>OSn’t 1.0</span><span>Simulation only</span></div></div>}
       <nav className="taskbar">
-        <button className={`start-button ${startOpen ? "selected" : ""}`} onClick={() => setStartOpen(!startOpen)} aria-label="Open start menu"><span className="os-mark">o</span></button>
+        <button className={`start-button ${startOpen ? "selected" : ""}`} onClick={() => setStartOpen(!startOpen)} aria-label="Open start menu"><Image className="os-mark" src={mascot} alt="" width={28} height={28} /></button>
         <div className="taskbar-apps">{(Object.keys(windows) as AppId[]).map((app) => { const Icon = appDetails[app].icon; return <button key={app} className={`taskbar-app ${activeApp === app ? "active" : ""}`} onClick={() => windows[app]?.minimized ? openApp(app) : activeApp === app ? updateWindow(app, { minimized: true }) : setActiveApp(app)}><Icon size={17} /><span>{appDetails[app].name}</span></button>; })}</div>
         <button className="advance-button" onClick={advance} aria-label="Advance simulation by one day"><Clock3 size={15} /><span>Next day</span></button>
         <div className="taskbar-clock"><strong>{clock || "9:41 AM"}</strong><span>{game.date}</span></div>
       </nav>
+      {internalMonologue && <MonologueDialog message={internalMonologue} onDismiss={() => setInternalMonologue(null)} />}
       {notice && <div className="toast"><span className="toast-dot" />{notice}<button onClick={() => setNotice("")} aria-label="Dismiss notification"><X size={14} /></button></div>}
     </main>
   );
